@@ -39,16 +39,23 @@ jobs:
       run:
         working-directory: kits/typescript
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      # setup-node v4 caches only when `cache:` is given, and this job gives none;
+      # `package-manager-cache` (zizmor's suggested fix) does not exist before v5.
+      # On a move to v5, set `package-manager-cache: false` and drop this ignore.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # zizmor: ignore[cache-poisoning] -- v4.4.0
         with:
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
 
       # Trusted Publishing (OIDC) requires npm >= 11.5.1; setup-node ships an older npm.
+      # Pinned to an exact version: this job holds id-token: write, so it must not
+      # install whatever `latest` points at on the day of the release.
       - name: Upgrade npm to a Trusted-Publishing-capable version
-        run: npm install -g npm@latest
+        run: npm install -g npm@11.21.3
 
       - name: Install dependencies
         run: npm ci
