@@ -27,6 +27,9 @@ on:
         required: false
         default: ''
 
+permissions:
+  contents: read
+
 concurrency:
   group: split-mirror-php
   cancel-in-progress: false
@@ -36,9 +39,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out monorepo (with tags)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0   # tags needed so the script can derive the version from HEAD
+          persist-credentials: false
 
       - name: Sync PHP kit to the Packagist mirror
         env:
